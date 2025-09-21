@@ -10,17 +10,11 @@ use Laravel\Socialite\Facades\Socialite;
 
 class SocialAuthController extends Controller
 {
-<<<<<<< HEAD
-
-
-=======
->>>>>>> 4e7edc4 (Menghubungkan ke akun gmail)
     public function redirect($provider)
     {
         $validProviders = ['google', 'facebook', 'linkedin'];
         
         if (!in_array($provider, $validProviders)) {
-<<<<<<< HEAD
             return redirect('/login')->with('error', 'Invalid provider');
         }
 
@@ -51,12 +45,6 @@ class SocialAuthController extends Controller
 
         Auth::login($user);
         return redirect('/dashboard')->with('success', 'Successfully logged in with ' . ucfirst($provider) . ' (Demo)');
-=======
-            return response()->json(['error' => 'Invalid provider'], 400);
-        }
-
-        return Socialite::driver($provider)->redirect();
->>>>>>> 4e7edc4 (Menghubungkan ke akun gmail)
     }
 
     public function callback($provider)
@@ -85,19 +73,10 @@ class SocialAuthController extends Controller
 
             Auth::login($user);
             
-<<<<<<< HEAD
             return redirect('/dashboard');
             
         } catch (\Exception $e) {
             return redirect('/login')->with('error', 'Social login failed');
-=======
-            $token = $user->createToken('auth_token')->plainTextToken;
-            
-            return redirect(env('FRONTEND_URL') . '/auth/callback?token=' . $token);
-            
-        } catch (\Exception $e) {
-            return redirect(env('FRONTEND_URL') . '/login?error=social_login_failed');
->>>>>>> 4e7edc4 (Menghubungkan ke akun gmail)
         }
     }
 }

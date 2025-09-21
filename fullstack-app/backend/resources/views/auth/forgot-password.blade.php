@@ -9,7 +9,6 @@
     Forgot your password? No problem. Just let us know your email address and we will email you a password reset link.
 </p>
 
-<<<<<<< HEAD
 @if (session('status'))
     <div class="mb-4 p-4 bg-green-100 border border-green-400 text-green-700 rounded">
         {{ session('status') }}
@@ -25,15 +24,14 @@
 @endif
 
 <form action="{{ route('password.email') }}" method="POST" class="space-y-4">
-=======
 <form action="/api/forgot-password" method="POST" class="space-y-4">
->>>>>>> 4e7edc4 (Menghubungkan ke akun gmail)
+
     @csrf
     <div>
         <label class="block text-sm font-medium text-gray-700">Email</label>
         <input type="email" name="email" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
     </div>
-    
+
     <button type="submit" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
         Email Password Reset Link
     </button>

@@ -96,7 +96,6 @@ class AuthController extends Controller
         return $status === Password::PASSWORD_RESET
             ? response()->json(['message' => 'Password reset successfully'])
             : response()->json(['error' => 'Invalid token'], 400);
-<<<<<<< HEAD
     }
 
     // Web form handlers
@@ -130,8 +129,6 @@ class AuthController extends Controller
         return back()->withErrors([
             'email' => 'Authentication failed for unknown reason.',
         ]);
-=======
->>>>>>> 4e7edc4 (Menghubungkan ke akun gmail)
     }
 
     public function webRegister(Request $request)
@@ -147,13 +144,15 @@ class AuthController extends Controller
             return redirect('/login')->with('info', 'Email already registered. Please login with your existing account.');
         }
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
 
-        return redirect('/login')->with('success', 'Account created successfully! Please login with your credentials.');
+        $user->sendEmailVerificationNotification();
+
+        return redirect('/login')->with('success', 'Account created successfully! Please check your email to verify your account.');
     }
 
     public function webForgotPassword(Request $request)
