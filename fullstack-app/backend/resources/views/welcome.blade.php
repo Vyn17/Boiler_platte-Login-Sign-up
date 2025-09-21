@@ -31,22 +31,37 @@
 
                     @if (Route::has('login'))
                         <div class="border-t pt-4 mt-6">
-                            <div class="flex justify-center space-x-4">
-                                @auth
+                            @auth
+                                <div class="text-center">
                                     <a href="{{ url('/dashboard') }}" class="text-blue-600 hover:text-blue-800 font-medium">
-                                        Dashboard
+                                        Go to Dashboard
                                     </a>
-                                @else
-                                    <a href="{{ route('login') }}" class="text-blue-600 hover:text-blue-800 font-medium">
-                                        Login
-                                    </a>
-                                    @if (Route::has('register'))
-                                        <a href="{{ route('register') }}" class="text-green-600 hover:text-green-800 font-medium">
-                                            Register
+                                </div>
+                            @else
+                                <div class="space-y-4">
+                                    <div class="text-center">
+                                        <h3 class="font-semibold text-gray-800 mb-2">Login Options</h3>
+                                    </div>
+                                    
+                                    <div class="grid grid-cols-1 gap-2">
+                                        <a href="{{ route('login') }}" class="block text-center py-2 px-4 bg-blue-50 text-blue-700 rounded hover:bg-blue-100">
+                                            User Login / Register
                                         </a>
-                                    @endif
-                                @endauth
-                            </div>
+                                        <a href="{{ route('vendor.login') }}" class="block text-center py-2 px-4 bg-orange-50 text-orange-700 rounded hover:bg-orange-100">
+                                            Vendor Login
+                                        </a>
+                                        <a href="{{ route('admin.login') }}" class="block text-center py-2 px-4 bg-red-50 text-red-700 rounded hover:bg-red-100">
+                                            Admin Login
+                                        </a>
+                                    </div>
+                                    
+                                    <div class="text-center text-xs text-gray-500 mt-4">
+                                        <p>Test Accounts:</p>
+                                        <p>User: user@example.com | Vendor: vendor@example.com | Admin: admin@example.com</p>
+                                        <p>Password: password</p>
+                                    </div>
+                                </div>
+                            @endauth
                         </div>
                     @endif
                 </div>

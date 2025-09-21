@@ -20,9 +20,27 @@ Route::get('/reset-password/{token}', function (Request $request, string $token)
     return view('auth.reset-password', ['token' => $token, 'email' => $request->email]);
 })->name('password.reset');
 
+// User Dashboard
+Route::get('/user/dashboard', function () {
+    return view('user.dashboard');
+})->middleware(['auth', 'role:user'])->name('user.dashboard');
+
+// Vendor Routes
+Route::get('/vendor/login', [App\Http\Controllers\VendorController::class, 'showLoginForm'])->name('vendor.login');
+Route::post('/vendor/login', [App\Http\Controllers\VendorController::class, 'login'])->name('vendor.login.post');
+Route::get('/vendor/dashboard', [App\Http\Controllers\VendorController::class, 'dashboard'])
+    ->middleware(['auth', 'role:vendor'])->name('vendor.dashboard');
+
+// Admin Routes (hidden URL)
+Route::get('/admin/login', [App\Http\Controllers\AdminController::class, 'showLoginForm'])->name('admin.login');
+Route::post('/admin/login', [App\Http\Controllers\AdminController::class, 'login'])->name('admin.login.post');
+Route::get('/admin/dashboard', [App\Http\Controllers\AdminController::class, 'dashboard'])
+    ->middleware(['auth', 'role:admin'])->name('admin.dashboard');
+
+// Redirect old dashboard to user dashboard
 Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+    return redirect('/user/dashboard');
+})->middleware('auth');
 
 // Web form handlers
 Route::post('/login', [App\Http\Controllers\AuthController::class, 'webLogin'])->name('login.post');

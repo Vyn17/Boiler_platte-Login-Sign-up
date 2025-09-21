@@ -73,7 +73,15 @@ class SocialAuthController extends Controller
 
             Auth::login($user);
             
-            return redirect('/dashboard');
+            switch ($user->role) {
+                case 'admin':
+                    return redirect('/admin/dashboard');
+                case 'vendor':
+                    return redirect('/vendor/dashboard');
+                case 'user':
+                default:
+                    return redirect('/user/dashboard');
+            }
             
         } catch (\Exception $e) {
             return redirect('/login')->with('error', 'Social login failed');

@@ -121,9 +121,26 @@ class AuthController extends Controller
             ]);
         }
 
+        // Cek apakah email sudah diverifikasi (kecuali admin)
+        if ($user->role !== 'admin' && !$user->hasVerifiedEmail()) {
+            return back()->withErrors([
+                'email' => 'Please verify your email address before logging in. Check your inbox for verification link.',
+            ]);
+        }
+
         if (Auth::attempt($request->only('email', 'password'))) {
             $request->session()->regenerate();
-            return redirect()->intended('/dashboard');
+            
+            $user = Auth::user();
+            switch ($user->role) {
+                case 'admin':
+                    return redirect('/admin/dashboard');
+                case 'vendor':
+                    return redirect('/vendor/dashboard');
+                case 'user':
+                default:
+                    return redirect('/user/dashboard');
+            }
         }
 
         return back()->withErrors([
@@ -137,6 +154,7 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255',
             'password' => 'required|string|min:8|confirmed',
+            'role' => 'required|in:user,vendor',
         ]);
 
         // Cek apakah email sudah terdaftar
@@ -148,6 +166,7 @@ class AuthController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
+            'role' => $request->role,
         ]);
 
         $user->sendEmailVerificationNotification();
