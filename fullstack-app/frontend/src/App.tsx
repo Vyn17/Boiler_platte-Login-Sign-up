@@ -1,6 +1,15 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import OrdersQueue from './pages/vendor/OrdersQueue';
+import PricingRules from './pages/admin/PricingRules';
+import TrackOrder from './pages/user/TrackOrder';
+import CreateOrder from './pages/user/CreateOrder';
+import UserDashboard from './pages/user/UserDashboard';
+import VendorDashboard from './pages/vendor/VendorDashboard';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import Landing from './pages/landing/Landing';
+import RoleGuard from './components/RoleGuard';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import ForgotPassword from './pages/ForgotPassword';

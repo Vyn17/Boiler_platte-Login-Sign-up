@@ -98,7 +98,10 @@ class AuthController extends Controller
             : response()->json(['error' => 'Invalid token'], 400);
     }
 
+    // ======================
     // Web form handlers
+    // ======================
+
     public function webLogin(Request $request)
     {
         $request->validate([
@@ -106,31 +109,30 @@ class AuthController extends Controller
             'password' => 'required',
         ]);
 
-        // Debug: cek apakah user ada
         $user = User::where('email', $request->email)->first();
         if (!$user) {
             return back()->withErrors([
-                'email' => 'Email not found in database.',
+                'email' => 'Email tidak ditemukan dalam database.',
             ]);
         }
 
-        // Debug: cek password
         if (!Hash::check($request->password, $user->password)) {
             return back()->withErrors([
-                'email' => 'Password incorrect for this email.',
+                'email' => 'Password salah untuk email ini.',
             ]);
         }
 
         // Cek apakah email sudah diverifikasi (kecuali admin)
         if ($user->role !== 'admin' && !$user->hasVerifiedEmail()) {
+            Auth::logout();
             return back()->withErrors([
-                'email' => 'Please verify your email address before logging in. Check your inbox for verification link.',
-            ]);
+                'email' => 'Email kamu belum diverifikasi. Silakan cek inbox atau klik "Kirim ulang verifikasi" di halaman login.'
+            ])->withInput();
         }
 
         if (Auth::attempt($request->only('email', 'password'))) {
             $request->session()->regenerate();
-            
+
             $user = Auth::user();
             switch ($user->role) {
                 case 'admin':
@@ -144,7 +146,7 @@ class AuthController extends Controller
         }
 
         return back()->withErrors([
-            'email' => 'Authentication failed for unknown reason.',
+            'email' => 'Autentikasi gagal karena alasan yang tidak diketahui.',
         ]);
     }
 
@@ -157,9 +159,16 @@ class AuthController extends Controller
             'role' => 'required|in:user,vendor',
         ]);
 
-        // Cek apakah email sudah terdaftar
-        if (User::where('email', $request->email)->exists()) {
-            return redirect('/login')->with('info', 'Email already registered. Please login with your existing account.');
+        $existingUser = User::where('email', $request->email)->first();
+
+        if ($existingUser) {
+            if (! $existingUser->hasVerifiedEmail()) {
+                // Kirim ulang email verifikasi
+                $existingUser->sendEmailVerificationNotification();
+                return redirect('/login')->with('info', 'Email sudah terdaftar tapi belum diverifikasi. Link verifikasi baru sudah dikirim ke inbox Anda.');
+            }
+
+            return redirect('/login')->withErrors(['email' => 'Email sudah digunakan. Silakan login dengan akun Anda.']);
         }
 
         $user = User::create([
@@ -171,24 +180,23 @@ class AuthController extends Controller
 
         $user->sendEmailVerificationNotification();
 
-        return redirect('/login')->with('success', 'Account created successfully! Please check your email to verify your account.');
+        return redirect('/login')->with('success', 'Akun berhasil dibuat. Silakan cek email untuk verifikasi akun.');
     }
 
     public function webForgotPassword(Request $request)
     {
         $request->validate(['email' => 'required|email']);
 
-        // Check if user exists
         $user = User::where('email', $request->email)->first();
         if (!$user) {
-            return back()->withErrors(['email' => 'Email not found in our records']);
+            return back()->withErrors(['email' => 'Email tidak ditemukan di database kami.']);
         }
 
         $status = Password::sendResetLink($request->only('email'));
 
         return $status === Password::RESET_LINK_SENT
             ? back()->with('status', 'Kami telah mengirimkan link reset password ke email Anda.')
-            : back()->withErrors(['email' => 'Unable to send reset link']);
+            : back()->withErrors(['email' => 'Tidak bisa mengirim link reset password.']);
     }
 
     public function webResetPassword(Request $request)
@@ -208,8 +216,8 @@ class AuthController extends Controller
         );
 
         return $status === Password::PASSWORD_RESET
-            ? redirect('/login')->with('status', 'Password reset successfully')
-            : back()->withErrors(['email' => 'Invalid token']);
+            ? redirect('/login')->with('status', 'Password berhasil direset.')
+            : back()->withErrors(['email' => 'Token tidak valid.']);
     }
 
     public function webLogout(Request $request)
