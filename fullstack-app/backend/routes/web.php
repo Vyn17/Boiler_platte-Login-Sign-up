@@ -52,10 +52,10 @@ Route::post('/logout', [App\Http\Controllers\AuthController::class, 'webLogout']
 // Social auth routes
 Route::middleware('web')->group(function () {
     Route::get('/auth/{provider}', [App\Http\Controllers\SocialAuthController::class, 'redirect'])->name('social.redirect');
-    Route::get('/auth/callback/{provider}', [App\Http\Controllers\SocialAuthController::class, 'callback'])->name('social.callback');
+    Route::get('/auth/{provider}/callback', [App\Http\Controllers\SocialAuthController::class, 'callback'])->name('social.callback');
 });
 
-// Email verification routes
+// Email verification routes (Legacy)
 Route::get('/email/verify', function () {
     return view('auth.verify-email');
 })->middleware('auth')->name('verification.notice');
@@ -70,6 +70,11 @@ Route::post('/email/verification-notification', function (\Illuminate\Http\Reque
     return back()->with('message', 'Verification link sent!');
 })->middleware(['auth', 'throttle:6,1'])->name('verification.send');
 
+// New Email verification with code
+Route::get('/email/verify-code', [App\Http\Controllers\EmailVerificationController::class, 'showVerificationForm'])->name('email.verify.form');
+Route::post('/email/send-code', [App\Http\Controllers\EmailVerificationController::class, 'sendCode'])->name('email.send.code');
+Route::post('/email/verify-code', [App\Http\Controllers\EmailVerificationController::class, 'verifyCode'])->name('email.verify.code');
+
 Route::get('/', function () {
-    return view('welcome');
+    return view('auth.multiuser-login');
 });

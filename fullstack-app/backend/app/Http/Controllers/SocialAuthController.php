@@ -15,7 +15,7 @@ class SocialAuthController extends Controller
         $validProviders = ['google', 'facebook', 'linkedin'];
         
         if (!in_array($provider, $validProviders)) {
-            return redirect('/login')->with('error', 'Invalid provider');
+            return redirect('/')->with('error', 'Invalid provider');
         }
 
         // Cek apakah credentials dikonfigurasi
@@ -25,9 +25,15 @@ class SocialAuthController extends Controller
         }
 
         try {
-            return Socialite::driver($provider)->redirect();
+            // Ask Google to show the account picker and request offline access (refresh token)
+            return Socialite::driver($provider)
+                ->with([
+                    'prompt' => 'select_account',
+                    'access_type' => 'offline',
+                ])
+                ->redirect();
         } catch (\Exception $e) {
-            return redirect('/login')->with('error', ucfirst($provider) . ' login failed: ' . $e->getMessage());
+            return redirect('/')->with('error', ucfirst($provider) . ' login failed: ' . $e->getMessage());
         }
     }
 
@@ -40,6 +46,7 @@ class SocialAuthController extends Controller
                 'provider' => $provider,
                 'provider_id' => 'demo_' . $provider . '_123',
                 'email_verified_at' => now(),
+                'role' => 'user', // Default role for demo users
             ]
         );
 
@@ -50,7 +57,8 @@ class SocialAuthController extends Controller
     public function callback($provider)
     {
         try {
-            $socialUser = Socialite::driver($provider)->user();
+            // Use stateless() for callback to avoid state mismatch when using API clients
+            $socialUser = Socialite::driver($provider)->stateless()->user();
             
             $user = User::where('email', $socialUser->getEmail())->first();
             
@@ -68,6 +76,7 @@ class SocialAuthController extends Controller
                     'provider' => $provider,
                     'provider_id' => $socialUser->getId(),
                     'email_verified_at' => now(),
+                    'role' => 'user', // Default role for social login users
                 ]);
             }
 
@@ -84,7 +93,7 @@ class SocialAuthController extends Controller
             }
             
         } catch (\Exception $e) {
-            return redirect('/login')->with('error', 'Social login failed');
+            return redirect('/')->with('error', 'Social login failed: ' . $e->getMessage());
         }
     }
 }

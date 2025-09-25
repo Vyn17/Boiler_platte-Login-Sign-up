@@ -3,10 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\EmailVerificationCode;
+use App\Mail\VerificationCodeMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
@@ -163,12 +166,13 @@ class AuthController extends Controller
 
         if ($existingUser) {
             if (! $existingUser->hasVerifiedEmail()) {
-                // Kirim ulang email verifikasi
-                $existingUser->sendEmailVerificationNotification();
-                return redirect('/login')->with('info', 'Email sudah terdaftar tapi belum diverifikasi. Link verifikasi baru sudah dikirim ke inbox Anda.');
+                // Buat kode verifikasi baru
+                $this->sendVerificationCode($existingUser);
+                return redirect()->route('email.verify.form', ['email' => $existingUser->email])
+                    ->with('info', 'Email sudah terdaftar tapi belum diverifikasi. Kode verifikasi baru sudah dikirim ke email Anda.');
             }
 
-            return redirect('/login')->withErrors(['email' => 'Email sudah digunakan. Silakan login dengan akun Anda.']);
+            return redirect('/')->withErrors(['email' => 'Email sudah digunakan. Silakan login dengan akun Anda.']);
         }
 
         $user = User::create([
@@ -178,9 +182,11 @@ class AuthController extends Controller
             'role' => $request->role,
         ]);
 
-        $user->sendEmailVerificationNotification();
+        // Kirim kode verifikasi email
+        $this->sendVerificationCode($user);
 
-        return redirect('/login')->with('success', 'Akun berhasil dibuat. Silakan cek email untuk verifikasi akun.');
+        return redirect()->route('email.verify.form', ['email' => $user->email, 'sent' => 1])
+            ->with('success', 'Akun berhasil dibuat. Kode verifikasi sudah dikirim ke email Anda.');
     }
 
     public function webForgotPassword(Request $request)
@@ -226,5 +232,31 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
         return redirect('/');
+    }
+
+    private function sendVerificationCode(User $user)
+    {
+        // Hapus kode verifikasi lama yang belum used
+        EmailVerificationCode::where('email', $user->email)
+            ->where('used', false)
+            ->delete();
+
+        // Buat kode verifikasi baru
+        $verificationCode = EmailVerificationCode::create([
+            'email' => $user->email,
+            'code' => EmailVerificationCode::generateCode(),
+            'expires_at' => now()->addMinutes(15), // Kode berlaku 15 menit
+            'used' => false,
+        ]);
+
+        // Kirim email
+        try {
+            Mail::to($user->email)->send(new VerificationCodeMail($verificationCode));
+        } catch (\Exception $e) {
+            // Log error jika gagal kirim email
+            \Log::error('Failed to send verification email: ' . $e->getMessage());
+        }
+
+        return $verificationCode;
     }
 }

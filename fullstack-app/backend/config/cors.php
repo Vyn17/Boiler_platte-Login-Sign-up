@@ -5,7 +5,10 @@ return [
     'allowed_methods' => ['*'],
     'allowed_origins' => [
         'http://localhost:5173',
-        'http://localhost:8000',
+        'http://localhost:3010',
+        'http://127.0.0.1:3010',
+        'http://localhost:3090',
+        'http://127.0.0.1:3090',
         'https://yourdomain.com', // Replace with your production domain
     ],
     'allowed_origins_patterns' => [],
